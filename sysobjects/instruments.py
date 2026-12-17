@@ -1,5 +1,6 @@
 import numpy as np
 from syscore.constants import arg_not_supplied
+from syscore.exceptions import missingData
 from syscore.genutils import flatten_list
 from dataclasses import dataclass
 import pandas as pd
@@ -318,13 +319,21 @@ class instrumentCosts(object):
         ann_stdev_price_units: float,
         blocks_traded: float = 1.0,
     ) -> float:
+        if not np.isfinite(block_price_multiplier) or block_price_multiplier <= 0:
+            raise ValueError("Block price multiplier must be finite and positive")
+
+        ann_stdev_instrument_currency = ann_stdev_price_units * block_price_multiplier
+        # Missing risk cannot be priced as a free trade in the forecast cost screen.
+        if ann_stdev_instrument_currency == 0:
+            raise missingData("Cannot estimate SR cost with zero annualised volatility")
+        if ann_stdev_instrument_currency < 0 or np.isinf(ann_stdev_instrument_currency):
+            raise ValueError("Annualised volatility cannot be negative or infinite")
+
         cost_instrument_currency = self.calculate_cost_instrument_currency(
             blocks_traded=blocks_traded,
             block_price_multiplier=block_price_multiplier,
             price=price,
         )
-
-        ann_stdev_instrument_currency = ann_stdev_price_units * block_price_multiplier
 
         return cost_instrument_currency / ann_stdev_instrument_currency
 
