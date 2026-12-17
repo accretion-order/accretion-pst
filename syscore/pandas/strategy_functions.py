@@ -167,7 +167,15 @@ def calculate_cost_deflator(price: pd.Series) -> pd.Series:
     vol_price = daily_returns.rolling(180, min_periods=3).std().ffill()
     final_vol = vol_price.iloc[-1]
 
+    if not np.isnan(final_vol) and (not np.isfinite(final_vol) or final_vol <= 0):
+        raise ValueError(
+            "Cost deflator cannot use a non-positive or non-finite terminal volatility"
+        )
+
     cost_scalar = vol_price / final_vol
+
+    if not np.isfinite(cost_scalar.dropna()).all():
+        raise ValueError("Cost deflator contains non-finite values")
 
     return cost_scalar
 
