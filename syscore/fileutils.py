@@ -95,6 +95,12 @@ def get_file_or_folder_age_in_days(full_filename_with_ext: str) -> float:
 """
 
 
+def _is_explicit_absolute_path(pathname: str) -> bool:
+    return pathname.startswith(("/", "\\")) or bool(
+        re.match(r"^[A-Za-z]:[\\/]", pathname)
+    )
+
+
 def resolve_path_and_filename_for_package(
     path_and_filename: str, separate_filename: str | None = None
 ) -> str:
@@ -126,6 +132,13 @@ def resolve_path_and_filename_for_package(
     '/home/rob/pysystemtrade/syscore/tests/file.csv'
 
     """
+
+    if isinstance(path_and_filename, Path) or _is_explicit_absolute_path(
+        str(path_and_filename)
+    ):
+        base = PurePath(path_and_filename)
+        result = base if separate_filename is None else base / separate_filename
+        return str(result)
 
     path_and_filename_as_list = _transform_path_into_list(path_and_filename)
     if separate_filename is None:
@@ -168,6 +181,8 @@ def get_resolved_pathname(pathname: str) -> str:
         if "@" in pathname or "::" in pathname:
             # This is an ssh address for rsync - don't change
             return pathname
+        if _is_explicit_absolute_path(pathname):
+            return str(PurePath(pathname))
 
         path_as_list = _transform_path_into_list(pathname)
         result = _make_absolute(path_as_list)

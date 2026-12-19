@@ -92,7 +92,6 @@ class TestFileUtilsUnix:
         )
         assert actual == f"{project_dir}/syscore/tests/price.test.data.csv"
 
-    @pytest.mark.xfail(reason="Cannot work with old or new implementation")
     def test_resolve_resolve_path_and_filename_for_package_with_dotted_dir_name(
         self, tmp_path
     ):
@@ -105,7 +104,6 @@ class TestFileUtilsUnix:
         )
         assert resolved_path == f"{tmp_path}/dir.name.with.dots/hello.txt"
 
-    @pytest.mark.xfail(reason="Cannot work with old or new implementation")
     def test_resolve_resolve_path_and_filename_for_package_with_dotted_file_name(
         self, tmp_path
     ):
@@ -117,6 +115,16 @@ class TestFileUtilsUnix:
             f"{tmp_path}/dir_name/dotted.filename.txt"
         )
         assert resolved_path == f"{tmp_path}/dir_name/dotted.filename.txt"
+
+    def test_resolve_venv_python_site_packages_paths(self):
+        path = "/Users/dev/project/.venv/lib/python3.12/site-packages/syscontrol/control_config.yaml"
+        assert resolve_path_and_filename_for_package(path) == path
+        assert get_resolved_pathname(path) == path
+        base = "/Users/dev/project/.venv/lib/python3.12/site-packages/data/futures/csvconfig"
+        assert (
+            resolve_path_and_filename_for_package(base, "instrumentconfig.csv")
+            == f"{base}/instrumentconfig.csv"
+        )
 
     def test_resolve_resolve_path_and_filename_for_package_with_separate_dotted_file_name(
         self, tmp_path
@@ -287,7 +295,6 @@ class TestFileUtilsWindoze:
         )
         assert actual == f"{project_dir}\\syscore\\tests\\price.test.data.csv"
 
-    @pytest.mark.xfail(reason="Cannot work with old or new implementation")
     def test_resolve_resolve_path_and_filename_for_package_with_dotted_dir_name(
         self, tmp_path
     ):
@@ -300,7 +307,6 @@ class TestFileUtilsWindoze:
         )
         assert resolved_path == f"{tmp_path}\\dir.name.with.dots\\hello.txt"
 
-    @pytest.mark.xfail(reason="Cannot work with old or new implementation")
     def test_resolve_resolve_path_and_filename_for_package_with_dotted_file_name(
         self, tmp_path
     ):

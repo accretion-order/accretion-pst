@@ -97,3 +97,25 @@ class TestConfig:
         monkeypatch.setenv(PRIVATE_CONFIG_DIR_ENV_VAR, "sysdata.tests")
         config = get_saved_trading_hours()
         assert config["MET"]["Monday"][0].closing_time == datetime.time(15)
+
+    def test_control_config_with_dotted_project_dir(self, monkeypatch, tmp_path):
+        import shutil
+        from pathlib import Path
+        import syscore.fileutils as fileutils
+
+        site_packages = tmp_path / ".venv" / "lib" / "python3.12" / "site-packages"
+        dest = site_packages / "syscontrol"
+        dest.mkdir(parents=True)
+        src = Path(fileutils.PYSYS_PROJECT_DIR) / "syscontrol" / "control_config.yaml"
+        shutil.copy2(src, dest / "control_config.yaml")
+
+        priv_dir = tmp_path / ".venv" / "priv.cfg"
+        priv_dir.mkdir(parents=True)
+        monkeypatch.setattr(fileutils, "PYSYS_PROJECT_DIR", site_packages)
+        monkeypatch.setenv(PRIVATE_CONFIG_DIR_ENV_VAR, str(priv_dir))
+        Config.reset()
+        config = get_control_config()
+        assert (
+            config.as_dict()["process_configuration_start_time"]["run_stack_handler"]
+            == "00:01"
+        )
